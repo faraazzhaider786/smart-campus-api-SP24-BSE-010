@@ -28,3 +28,11 @@ Fix: Replaced the `$ne` condition with `$in` to include only Submitted, Assigned
 File: src/routes/auth.js
 Why it happened: The registration, login, and current-user endpoints returned complete Mongoose user documents, including the hashed password.
 Fix: Converted user documents into plain objects and removed the password field before returning user information in API responses.
+
+### Bug 7: Server Error Exposes Stack Trace
+
+**File:** `src/middleware/errorHandler.js`
+
+**Why it happened:** The error handler included the stack trace in API responses, exposing internal implementation details and file paths.
+
+**Fix:** Removed the stack trace from the response and replaced detailed server error messages with a generic "Internal server error" message for server-side errors.
