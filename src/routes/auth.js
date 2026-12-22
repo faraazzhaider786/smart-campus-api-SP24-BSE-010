@@ -38,7 +38,9 @@ router.post(
     const hash = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, password: hash });
 
-    res.status(201).json({ user });
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    res.status(201).json({ user: safeUser });
   })
 );
 
@@ -57,7 +59,9 @@ router.post(
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    res.json({ token: signToken(user), user });
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    res.json({ token: signToken(user), user: safeUser });
   })
 );
 
@@ -70,7 +74,9 @@ router.get(
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
-    res.json({ user });
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    res.json({ user: safeUser });
   })
 );
 

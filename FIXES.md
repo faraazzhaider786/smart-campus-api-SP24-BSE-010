@@ -24,3 +24,7 @@ File: `src/routes/requests.js`
 Why it happened: The aggregation query excluded only Resolved requests using the `$ne` operator. As a result, Closed requests were also included in unresolved statistics.
 Fix: Replaced the `$ne` condition with `$in` to include only Submitted, Assigned, and In Progress requests in the unresolved statistics.
 
+### Bug 6: Password Hash Exposed in API Responses
+File: src/routes/auth.js
+Why it happened: The registration, login, and current-user endpoints returned complete Mongoose user documents, including the hashed password.
+Fix: Converted user documents into plain objects and removed the password field before returning user information in API responses.
