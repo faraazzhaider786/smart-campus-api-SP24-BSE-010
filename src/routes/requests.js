@@ -98,15 +98,26 @@ router.get(
 );
 
 // GET /api/requests/:id
-router.get(
-  '/:id',
-  asyncHandler(async (req, res) => {
-    const request = await ServiceRequest.findById(req.params.id);
-    if (!request) return res.status(404).json({ message: 'Request not found' });
+router.get('/:id', asyncHandler(async (req, res) => {
+  const request = await ServiceRequest.findById(req.params.id);
 
-    res.json({ request });
-  })
-);
+  // Check whether the request exists
+  if (!request) {
+    return res.status(404).json({
+      message: 'Request not found'
+    });
+  }
+
+  // Check whether the user owns the request or is an admin
+  if (!isOwnerOrAdmin(req.user, request)) {
+    return res.status(403).json({
+      message: 'You can only view your own requests'
+    });
+  }
+
+  // Return the request
+  res.json({ request });
+}));
 
 // PUT /api/requests/:id - edit category / description / priority
 router.put(
