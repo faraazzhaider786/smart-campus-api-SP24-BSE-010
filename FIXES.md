@@ -1,38 +1,63 @@
 ### Bug 1: Missing Comma in ServiceRequest Schema
 
-File: src/models/ServiceRequest.js
-Why it happened: A missing comma between schema properties caused a JavaScript syntax error.
-Fix: Added the missing comma to correct the schema syntax and allow the application to load successfully.
+**File:** `src/models/ServiceRequest.js`
 
-### Bug 2: Assignment Operator Used Instead of Comparison in Admin Middleware
-File: `src/middleware/auth.js`
-Why it happened: The assignment operator (`=`) was mistakenly used instead of the strict equality operator (`===`) in the `requireAdmin()` middleware. This assigned the admin role to every authenticated user and allowed students to access admin-only routes.
-Fix: Replaced `=` with `===` to correctly verify whether the authenticated user's role is `admin`.
+**Why it happened:** A comma was missing between two schema properties, which caused a syntax error and stopped the application from running.
 
-### Bug 3: Missing Ownership Validation in GET Request Route
-File: `src/routes/requests.js`
-Why it happened: The GET request route checked whether a service request existed but did not verify whether the authenticated student owned that request. As a result, students could access other students' service requests by providing their request IDs.
-Fix: Added an ownership authorization check using the existing `isOwnerOrAdmin()` helper. Students can now view only their own requests, while administrators can view all requests.
+**Fix:** Added the missing comma so the model could load correctly.
 
-### Bug 4: Service Request Workflow Allows Skipping Statuses
-File: `src/utils/workflow.js`
-Why it happened: The `canTransition()` function used the condition `next > current`, which allowed service requests to move to any later status, even if intermediate workflow stages were skipped.
-Fix: Changed the condition to `next === current + 1` to ensure that a service request can move forward only to the immediately following status.
+### Bug 2: Wrong Operator in Admin Middleware
+
+**File:** `src/middleware/auth.js`
+
+**Why it happened:** The `=` operator was used instead of `===` in the `requireAdmin()` function. Because of this, every logged-in user could get admin access.
+
+**Fix:** Replaced `=` with `===` so the system checks the user's actual role before allowing access to admin routes.
+
+### Bug 3: Missing Ownership Check in GET Request Route
+
+**File:** `src/routes/requests.js`
+
+**Why it happened:** The route checked whether a request existed but did not check if it belonged to the logged-in student. This allowed students to access other students' requests using their request IDs.
+
+**Fix:** Added an ownership check using the existing `isOwnerOrAdmin()` function so students can only view their own requests, while admins can view all requests.
+
+### Bug 4: Request Workflow Allows Skipping Statuses
+
+**File:** `src/utils/workflow.js`
+
+**Why it happened:** The condition `next > current` allowed a request to move directly to any later status without following the required order.
+
+**Fix:** Changed the condition to `next === current + 1` so the request can move only to the next status in the workflow.
 
 ### Bug 5: Incorrect Unresolved Request Statistics
-File: `src/routes/requests.js`
-Why it happened: The aggregation query excluded only Resolved requests using the `$ne` operator. As a result, Closed requests were also included in unresolved statistics.
-Fix: Replaced the `$ne` condition with `$in` to include only Submitted, Assigned, and In Progress requests in the unresolved statistics.
+
+**File:** `src/routes/requests.js`
+
+**Why it happened:** The query excluded only Resolved requests but still counted Closed requests as unresolved.
+
+**Fix:** Replaced `$ne` with `$in` so only Submitted, Assigned, and In Progress requests are counted as unresolved.
 
 ### Bug 6: Password Hash Exposed in API Responses
-File: src/routes/auth.js
-Why it happened: The registration, login, and current-user endpoints returned complete Mongoose user documents, including the hashed password.
-Fix: Converted user documents into plain objects and removed the password field before returning user information in API responses.
 
-### Bug 7: Server Error Exposes Stack Trace
+**File:** `src/routes/auth.js`
+
+**Why it happened:** The registration, login, and current-user routes were sending the complete user data, which also included the hashed password.
+
+**Fix:** Removed the password field from the user data before sending the response to the client.
+
+### Bug 7: Server Error Shows Stack Trace
 
 **File:** `src/middleware/errorHandler.js`
 
-**Why it happened:** The error handler included the stack trace in API responses, exposing internal implementation details and file paths.
+**Why it happened:** The error response included the stack trace, which could show internal file paths and other details about the application.
 
-**Fix:** Removed the stack trace from the response and replaced detailed server error messages with a generic "Internal server error" message for server-side errors.
+**Fix:** Removed the stack trace and changed server error messages to a general "Internal server error" message.
+
+### Bug 8: Duplicate Email Index Warning
+
+**File:** `src/models/User.js`
+
+**Why it happened:** The email field already had a unique index, but the same index was also created separately using `userSchema.index()`. This caused a duplicate index warning.
+
+**Fix:** Removed the extra index declaration and kept `unique: true` in the email field.
