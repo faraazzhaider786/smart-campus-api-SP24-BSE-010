@@ -1,6 +1,26 @@
-Bug 1: Missing Comma in ServiceRequest Schema
+### Bug 1: Missing Comma in ServiceRequest Schema
 
 File: src/models/ServiceRequest.js
 Why it happened: A missing comma between schema properties caused a JavaScript syntax error.
 Fix: Added the missing comma to correct the schema syntax and allow the application to load successfully.
+
+### Bug 2: Assignment Operator Used Instead of Comparison in Admin Middleware
+File: `src/middleware/auth.js`
+Why it happened: The assignment operator (`=`) was mistakenly used instead of the strict equality operator (`===`) in the `requireAdmin()` middleware. This assigned the admin role to every authenticated user and allowed students to access admin-only routes.
+Fix: Replaced `=` with `===` to correctly verify whether the authenticated user's role is `admin`.
+
+### Bug 3: Missing Ownership Validation in GET Request Route
+File: `src/routes/requests.js`
+Why it happened: The GET request route checked whether a service request existed but did not verify whether the authenticated student owned that request. As a result, students could access other students' service requests by providing their request IDs.
+Fix: Added an ownership authorization check using the existing `isOwnerOrAdmin()` helper. Students can now view only their own requests, while administrators can view all requests.
+
+### Bug 4: Service Request Workflow Allows Skipping Statuses
+File: `src/utils/workflow.js`
+Why it happened: The `canTransition()` function used the condition `next > current`, which allowed service requests to move to any later status, even if intermediate workflow stages were skipped.
+Fix: Changed the condition to `next === current + 1` to ensure that a service request can move forward only to the immediately following status.
+
+### Bug 5: Incorrect Unresolved Request Statistics
+File: `src/routes/requests.js`
+Why it happened: The aggregation query excluded only Resolved requests using the `$ne` operator. As a result, Closed requests were also included in unresolved statistics.
+Fix: Replaced the `$ne` condition with `$in` to include only Submitted, Assigned, and In Progress requests in the unresolved statistics.
 
